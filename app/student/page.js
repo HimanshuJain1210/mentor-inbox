@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabaseClient';
+import PushToggle from '../../components/PushToggle';
 
 export default function StudentPage() {
   const router = useRouter();
@@ -55,6 +56,7 @@ export default function StudentPage() {
 
   return (
     <Shell who={`${profile.full_name} · ${profile.batch}`} onSignOut={signOut}>
+      <PushToggle userId={profile.id} />
       <NewIssue profile={profile} onCreated={load} />
       <h2 style={{ fontFamily: 'var(--serif)', fontSize: 18, margin: '26px 0 14px' }}>Your issues</h2>
       {issues.length === 0 ? (

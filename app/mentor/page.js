@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabaseClient';
+import PushToggle from '../../components/PushToggle';
 
 export default function MentorPage() {
   const router = useRouter();
@@ -62,6 +63,7 @@ export default function MentorPage() {
 
   return (
     <Shell who={`${me.full_name || 'Mentor'} · mentor`} onSignOut={signOut}>
+      <PushToggle userId={me.id} />
       <div className="issue-meta" style={{ marginBottom: 18 }}>
         <span className="tag open">{openCount} open</span>
         <span>{issues.length} total</span>
