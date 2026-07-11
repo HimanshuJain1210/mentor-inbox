@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabaseClient';
 import PushToggle from '../../components/PushToggle';
+import StudentContent from '../../components/StudentContent';
 
 export default function StudentPage() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export default function StudentPage() {
 
   const [issues, setIssues] = useState([]);
   const [openIssue, setOpenIssue] = useState(null); // issue object when viewing a thread
+  const [view, setView] = useState('issues'); // 'issues' | 'learn'
 
   const load = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -56,24 +58,35 @@ export default function StudentPage() {
 
   return (
     <Shell who={`${profile.full_name} · ${profile.batch}`} onSignOut={signOut}>
-      <PushToggle userId={profile.id} />
-      <NewIssue profile={profile} onCreated={load} />
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: 18, margin: '26px 0 14px' }}>Your issues</h2>
-      {issues.length === 0 ? (
-        <div className="empty">
-          <div className="big">No issues yet</div>
-          Raise your first one above. Only you and your mentor can see it.
-        </div>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
+        <button onClick={() => setView('issues')} className={view === 'issues' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14 }}>My Issues</button>
+        <button onClick={() => setView('learn')} className={view === 'learn' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14 }}>Learn &amp; Grow</button>
+      </div>
+
+      {view === 'learn' ? (
+        <StudentContent />
       ) : (
-        issues.map((i) => (
-          <div key={i.id} className="card issue-row" onClick={() => setOpenIssue(i)}>
-            <div className="title">{i.title}</div>
-            <div className="issue-meta">
-              <span className={`tag ${i.status}`}>{i.status}</span>
-              <span>{new Date(i.updated_at).toLocaleDateString()}</span>
+        <>
+          <PushToggle userId={profile.id} />
+          <NewIssue profile={profile} onCreated={load} />
+          <h2 style={{ fontFamily: 'var(--serif)', fontSize: 18, margin: '26px 0 14px' }}>Your issues</h2>
+          {issues.length === 0 ? (
+            <div className="empty">
+              <div className="big">No issues yet</div>
+              Raise your first one above. Only you and your mentor can see it.
             </div>
-          </div>
-        ))
+          ) : (
+            issues.map((i) => (
+              <div key={i.id} className="card issue-row" onClick={() => setOpenIssue(i)}>
+                <div className="title">{i.title}</div>
+                <div className="issue-meta">
+                  <span className={`tag ${i.status}`}>{i.status}</span>
+                  <span>{new Date(i.updated_at).toLocaleDateString()}</span>
+                </div>
+              </div>
+            ))
+          )}
+        </>
       )}
     </Shell>
   );
