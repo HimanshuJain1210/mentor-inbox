@@ -22,7 +22,7 @@ export default function Home() {
         router.replace('/student');
         return;
       }
-      router.replace(profile.role === 'mentor' ? '/mentor' : '/student');
+      router.replace(profile.role === 'teacher' ? '/mentor' : '/student');
     })();
   }, [router]);
 

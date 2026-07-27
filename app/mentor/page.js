@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabaseClient';
 import PushToggle from '../../components/PushToggle';
+import TeacherSlots from '../../components/TeacherSlots';
 
 export default function MentorPage() {
   const router = useRouter();
@@ -20,6 +21,7 @@ export default function MentorPage() {
   const [report, setReport] = useState('');
   const [reportBusy, setReportBusy] = useState(false);
   const [showReport, setShowReport] = useState(false);
+  const [mtab, setMtab] = useState('issues'); // 'issues' | 'sessions'
 
   async function generateReport() {
     setReportBusy(true); setReport(''); setShowReport(true);
@@ -58,7 +60,7 @@ export default function MentorPage() {
 
     const { data: prof } = await supabase
       .from('profiles').select('*').eq('id', user.id).maybeSingle();
-    if (!prof || prof.role !== 'mentor') { setDenied(true); setLoading(false); return; }
+    if (!prof || prof.role !== 'teacher') { setDenied(true); setLoading(false); return; }
     setMe(prof);
 
     const { data: iss } = await supabase
@@ -84,8 +86,8 @@ export default function MentorPage() {
   if (loading) return <Shell><div className="content" style={{ paddingTop: 60 }}>Loading…</div></Shell>;
   if (denied) return (
     <Shell><div className="content" style={{ paddingTop: 40 }}>
-      <div className="notice err">This is the mentor view. Your account isn't set as mentor.
-      See the setup notes to promote your account, or go to <a href="/student">the student view</a>.</div>
+      <div className="notice err">This is the teacher view. Your account isn't set as a teacher.
+      See the setup notes to set your account as a teacher, or go to <a href="/student">the student view</a>.</div>
     </div></Shell>
   );
 
@@ -98,6 +100,15 @@ export default function MentorPage() {
   return (
     <Shell who={`${me.full_name || 'Mentor'} · mentor`} onSignOut={signOut}>
       <PushToggle userId={me.id} />
+      <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
+        <button onClick={() => setMtab('issues')} className={mtab === 'issues' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14 }}>Issues</button>
+        <button onClick={() => setMtab('sessions')} className={mtab === 'sessions' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14 }}>Session Slots</button>
+      </div>
+
+      {mtab === 'sessions' ? (
+        <TeacherSlots teacherId={me.id} />
+      ) : (
+      <>
       <div className="issue-meta" style={{ marginBottom: 18 }}>
         <span className="tag open">{openCount} open</span>
         <span>{issues.length} total</span>
@@ -152,6 +163,8 @@ export default function MentorPage() {
             </div>
           </div>
         ))
+      )}
+      </>
       )}
     </Shell>
   );
@@ -229,7 +242,7 @@ function Thread({ issue, me, onBack, onSignOut }) {
   async function send() {
     setBusy(true);
     await supabase.from('messages').insert({
-      issue_id: issue.id, sender_id: me.id, sender_role: 'mentor', body: reply.trim(),
+      issue_id: issue.id, sender_id: me.id, sender_role: 'teacher', body: reply.trim(),
     });
     await supabase.from('issues').update({ updated_at: new Date().toISOString() }).eq('id', issue.id);
     setReply(''); setBusy(false); load();
@@ -253,7 +266,7 @@ function Thread({ issue, me, onBack, onSignOut }) {
 
       {messages.map((m) => (
         <div key={m.id} className={`bubble from-${m.sender_role}`}>
-          <div className="meta">{m.sender_role === 'mentor' ? 'You' : issue.student_name} · {new Date(m.created_at).toLocaleString()}</div>
+          <div className="meta">{m.sender_role === 'teacher' ? 'You' : issue.student_name} · {new Date(m.created_at).toLocaleString()}</div>
           <p>{m.body}</p>
         </div>
       ))}

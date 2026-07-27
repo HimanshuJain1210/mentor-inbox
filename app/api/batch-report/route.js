@@ -23,7 +23,7 @@ export async function POST(request) {
 
     const { data: profile } = await supabase
       .from('profiles').select('role').eq('id', user.id).maybeSingle();
-    if (!profile || profile.role !== 'mentor') return json({ error: 'mentor only' }, 403);
+    if (!profile || profile.role !== 'teacher') return json({ error: 'mentor only' }, 403);
 
     // Pull ALL issues (open + resolved) for the batch.
     let q = supabase.from('issues').select('id, title, batch, student_name, status, created_at');
@@ -48,9 +48,9 @@ export async function POST(request) {
     // Build a compact but complete picture per issue.
     const blocks = issues.map((i, n) => {
       const thread = (msgsByIssue[i.id] || [])
-        .map((m) => `  ${m.sender_role === 'mentor' ? 'Mentor' : 'Student'}: ${m.body}`)
+        .map((m) => `  ${m.sender_role === 'teacher' ? 'Mentor' : 'Student'}: ${m.body}`)
         .join('\n');
-      const replies = (msgsByIssue[i.id] || []).filter((m) => m.sender_role === 'mentor').length;
+      const replies = (msgsByIssue[i.id] || []).filter((m) => m.sender_role === 'teacher').length;
       return `ISSUE ${n + 1} [${i.batch}] ${i.student_name} — "${i.title}"
 Status: ${i.status.toUpperCase()} | Mentor replies: ${replies}
 Thread:

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabaseClient';
 import PushToggle from '../../components/PushToggle';
 import StudentContent from '../../components/StudentContent';
+import StudentBooking from '../../components/StudentBooking';
 
 export default function StudentPage() {
   const router = useRouter();
@@ -28,7 +29,7 @@ export default function StudentPage() {
       await supabase.from('profiles').insert({ id: user.id, role: 'student' });
       setProfile({ id: user.id, role: 'student', full_name: null, batch: null });
     } else {
-      if (prof.role === 'mentor') { router.replace('/mentor'); return; }
+      if (prof.role === 'teacher') { router.replace('/mentor'); return; }
       setProfile(prof);
     }
 
@@ -47,8 +48,8 @@ export default function StudentPage() {
 
   if (loading) return <Shell><div className="content" style={{ paddingTop: 60 }}>Loading…</div></Shell>;
 
-  // Need name + batch before anything else.
-  if (!profile?.full_name || !profile?.batch) {
+  // Need name + batch + a linked teacher before anything else.
+  if (!profile?.full_name || !profile?.batch || !profile?.teacher_id) {
     return <ProfileSetup user={user} onDone={load} />;
   }
 
@@ -58,13 +59,16 @@ export default function StudentPage() {
 
   return (
     <Shell who={`${profile.full_name} · ${profile.batch}`} onSignOut={signOut}>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
-        <button onClick={() => setView('issues')} className={view === 'issues' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14 }}>My Issues</button>
-        <button onClick={() => setView('learn')} className={view === 'learn' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14 }}>Learn &amp; Grow</button>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 18, flexWrap: 'wrap' }}>
+        <button onClick={() => setView('issues')} className={view === 'issues' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14, minWidth: 90 }}>My Issues</button>
+        <button onClick={() => setView('sessions')} className={view === 'sessions' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14, minWidth: 90 }}>Book a Session</button>
+        <button onClick={() => setView('learn')} className={view === 'learn' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14, minWidth: 90 }}>Learn &amp; Grow</button>
       </div>
 
       {view === 'learn' ? (
         <StudentContent />
+      ) : view === 'sessions' ? (
+        <StudentBooking profile={profile} />
       ) : (
         <>
           <PushToggle userId={profile.id} />
@@ -116,13 +120,22 @@ function ProfileSetup({ user, onDone }) {
   const supabase = createClient();
   const [name, setName] = useState('');
   const [batch, setBatch] = useState('');
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
   async function save() {
     setErr(''); setBusy(true);
+
+    // Resolve the join code to a teacher id.
+    const { data: teacherId, error: codeErr } = await supabase
+      .rpc('teacher_for_code', { code: code.trim() });
+
+    if (codeErr) { setErr(codeErr.message); setBusy(false); return; }
+    if (!teacherId) { setErr('That teacher code isn\'t valid. Check with your teacher.'); setBusy(false); return; }
+
     const { error } = await supabase.from('profiles')
-      .update({ full_name: name.trim(), batch: batch.trim() })
+      .update({ full_name: name.trim(), batch: batch.trim(), teacher_id: teacherId })
       .eq('id', user.id);
     setBusy(false);
     if (error) setErr(error.message); else onDone();
@@ -133,7 +146,7 @@ function ProfileSetup({ user, onDone }) {
       <div className="card" style={{ maxWidth: 440 }}>
         <h2 style={{ fontFamily: 'var(--serif)', fontSize: 20, marginBottom: 6 }}>One-time setup</h2>
         <p style={{ color: 'var(--ink-soft)', fontSize: 13.5, marginBottom: 18 }}>
-          Your mentor sees this with every issue you raise.
+          Your teacher sees this with every issue you raise.
         </p>
         <div className="field">
           <label>Full name</label>
@@ -143,8 +156,15 @@ function ProfileSetup({ user, onDone }) {
           <label>Batch</label>
           <input type="text" value={batch} onChange={(e) => setBatch(e.target.value)} placeholder="e.g. JEE 2027 - Alpha" />
         </div>
+        <div className="field">
+          <label>Teacher code</label>
+          <input type="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder="The code your teacher gave you" />
+          <div style={{ fontSize: 12, color: 'var(--ink-faint)', marginTop: 6 }}>
+            This links you to your teacher. It can't be changed later.
+          </div>
+        </div>
         {err && <div className="notice err">{err}</div>}
-        <button onClick={save} disabled={busy || !name || !batch}>{busy ? 'Saving…' : 'Save & continue'}</button>
+        <button onClick={save} disabled={busy || !name || !batch || !code}>{busy ? 'Saving…' : 'Save & continue'}</button>
       </div>
     </Shell>
   );
@@ -161,6 +181,7 @@ function NewIssue({ profile, onCreated }) {
     setErr(''); setBusy(true);
     const { data: issue, error } = await supabase.from('issues').insert({
       student_id: profile.id,
+      teacher_id: profile.teacher_id,
       student_name: profile.full_name,
       batch: profile.batch,
       title: title.trim(),
@@ -226,7 +247,7 @@ function Thread({ issue, me, onBack }) {
       <h2 style={{ fontFamily: 'var(--serif)', fontSize: 22, marginBottom: 20 }}>{issue.title}</h2>
       {messages.map((m) => (
         <div key={m.id} className={`bubble from-${m.sender_role}`}>
-          <div className="meta">{m.sender_role === 'mentor' ? 'Mentor' : 'You'} · {new Date(m.created_at).toLocaleString()}</div>
+          <div className="meta">{m.sender_role === 'teacher' ? 'Mentor' : 'You'} · {new Date(m.created_at).toLocaleString()}</div>
           <p>{m.body}</p>
         </div>
       ))}

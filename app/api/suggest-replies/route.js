@@ -24,7 +24,7 @@ export async function POST(request) {
 
     const { data: profile } = await supabase
       .from('profiles').select('role').eq('id', user.id).maybeSingle();
-    if (!profile || profile.role !== 'mentor') return json({ error: 'mentor only' }, 403);
+    if (!profile || profile.role !== 'teacher') return json({ error: 'mentor only' }, 403);
 
     // Load the thread (RLS allows the mentor to read it).
     const { data: issue } = await supabase
@@ -34,7 +34,7 @@ export async function POST(request) {
       .order('created_at', { ascending: true });
 
     const transcript = (messages || [])
-      .map((m) => `${m.sender_role === 'mentor' ? 'Mentor' : 'Student'}: ${m.body}`)
+      .map((m) => `${m.sender_role === 'teacher' ? 'Mentor' : 'Student'}: ${m.body}`)
       .join('\n');
 
     const prompt = `You are helping a mentor reply to a student. The student's name is ${issue.student_name}. The issue title is "${issue.title}".

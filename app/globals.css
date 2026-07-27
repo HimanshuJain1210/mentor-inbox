@@ -188,8 +188,8 @@ button:disabled { opacity: .45; cursor: default; transform: none; box-shadow: no
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .bubble .meta { font-size: 11px; color: var(--ink-faint); margin-bottom: 5px; font-weight: 600; letter-spacing: .02em; }
 .bubble.from-student { background: var(--paper-raised); border: 1px solid var(--rule); border-bottom-left-radius: 5px; margin-right: auto; }
-.bubble.from-mentor { background: linear-gradient(180deg, var(--accent), var(--accent-deep)); color: #fff; border-bottom-right-radius: 5px; margin-left: auto; }
-.bubble.from-mentor .meta { color: rgba(255,255,255,.8); }
+.bubble.from-teacher { background: linear-gradient(180deg, var(--accent), var(--accent-deep)); color: #fff; border-bottom-right-radius: 5px; margin-left: auto; }
+.bubble.from-teacher .meta { color: rgba(255,255,255,.8); }
 .bubble p { white-space: pre-wrap; word-break: break-word; }
 
 .toolbar { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 22px; flex-wrap: wrap; }
