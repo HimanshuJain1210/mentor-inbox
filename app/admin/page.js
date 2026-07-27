@@ -50,16 +50,14 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="shell">
-      <header className="masthead">
-        <div>
-          <h1>Teacher Admin</h1>
-          <div className="sub">Create teachers · view codes</div>
-        </div>
+    <div className="page">
+      <header className="page-head">
+        <h1>Teacher Admin</h1>
+        <div className="sub">Create teachers · view codes</div>
       </header>
-      <div className="content" style={{ maxWidth: 560 }}>
+      <div className="page-body">
         {!unlocked ? (
-          <div className="card" style={{ maxWidth: 420 }}>
+          <div className="card">
             <div className="field">
               <label>Admin password</label>
               <input type="password" value={secret} onChange={(e) => setSecret(e.target.value)}

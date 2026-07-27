@@ -25,14 +25,12 @@ export default function Login() {
   }
 
   return (
-    <div className="shell">
-      <header className="masthead">
-        <div>
-          <h1>Mentor Inbox</h1>
-          <div className="sub">A private line to your mentor</div>
-        </div>
+    <div className="page">
+      <header className="page-head">
+        <h1>Mentor Inbox</h1>
+        <div className="sub">A private line to your mentor</div>
       </header>
-      <div className="content" style={{ maxWidth: 440 }}>
+      <div className="page-body" style={{ maxWidth: 440 }}>
         <div className="card">
           <h2 style={{ fontFamily: 'var(--serif)', fontSize: 20, marginBottom: 6 }}>
             {mode === 'signup' ? 'Create your account' : 'Sign in'}

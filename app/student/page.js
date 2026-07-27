@@ -5,6 +5,7 @@ import { createClient } from '../../lib/supabaseClient';
 import PushToggle from '../../components/PushToggle';
 import StudentContent from '../../components/StudentContent';
 import StudentBooking from '../../components/StudentBooking';
+import AppShell from '../../components/AppShell';
 
 export default function StudentPage() {
   const router = useRouter();
@@ -58,13 +59,19 @@ export default function StudentPage() {
   }
 
   return (
-    <Shell who={`${profile.full_name} · ${profile.batch}`} onSignOut={signOut}>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 18, flexWrap: 'wrap' }}>
-        <button onClick={() => setView('issues')} className={view === 'issues' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14, minWidth: 90 }}>My Issues</button>
-        <button onClick={() => setView('sessions')} className={view === 'sessions' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14, minWidth: 90 }}>Book a Session</button>
-        <button onClick={() => setView('learn')} className={view === 'learn' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14, minWidth: 90 }}>Learn &amp; Grow</button>
-      </div>
-
+    <AppShell
+      title="Mentor Inbox"
+      subtitle="Your private line"
+      who={`${profile.full_name} · ${profile.batch}`}
+      onSignOut={signOut}
+      active={view}
+      onSelect={setView}
+      tabs={[
+        { key: 'issues', label: 'My Issues', icon: '✉️' },
+        { key: 'sessions', label: 'Sessions', icon: '📅' },
+        { key: 'learn', label: 'Learn', icon: '💡' },
+      ]}
+    >
       {view === 'learn' ? (
         <StudentContent />
       ) : view === 'sessions' ? (
@@ -92,26 +99,23 @@ export default function StudentPage() {
           )}
         </>
       )}
-    </Shell>
+    </AppShell>
   );
 }
 
 function Shell({ children, who, onSignOut }) {
   return (
-    <div className="shell">
-      <header className="masthead">
-        <div>
-          <h1>Mentor Inbox</h1>
-          <div className="sub">A private line to your mentor</div>
-        </div>
+    <div className="page">
+      <header className="page-head">
+        <h1>Mentor Inbox</h1>
+        <div className="sub">A private line to your mentor</div>
         {who && (
-          <div className="who">
-            {who}<br />
-            <a onClick={onSignOut} style={{ cursor: 'pointer', fontSize: 12 }}>Sign out</a>
+          <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginTop: 8, textTransform: 'none', letterSpacing: 0 }}>
+            {who} · <a onClick={onSignOut} style={{ cursor: 'pointer' }}>Sign out</a>
           </div>
         )}
       </header>
-      <div className="content">{children}</div>
+      <div className="page-body">{children}</div>
     </div>
   );
 }

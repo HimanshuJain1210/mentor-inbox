@@ -27,6 +27,6 @@ export default function Home() {
   }, [router]);
 
   return (
-    <div className="shell"><div className="content" style={{ paddingTop: 80 }}>{msg}</div></div>
+    <div className="page"><div className="page-body" style={{ paddingTop: 80, textAlign: 'center' }}>{msg}</div></div>
   );
 }

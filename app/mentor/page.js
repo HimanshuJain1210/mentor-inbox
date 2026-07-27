@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabaseClient';
 import PushToggle from '../../components/PushToggle';
 import TeacherSlots from '../../components/TeacherSlots';
+import AppShell from '../../components/AppShell';
 
 export default function MentorPage() {
   const router = useRouter();
@@ -98,12 +99,19 @@ export default function MentorPage() {
   const openCount = issues.filter((i) => i.status === 'open').length;
 
   return (
-    <Shell who={`${me.full_name || 'Mentor'} · mentor`} onSignOut={signOut}>
+    <AppShell
+      title="Mentor Inbox"
+      subtitle="Every student. One desk."
+      who={`${me.full_name || 'Teacher'} · teacher`}
+      onSignOut={signOut}
+      active={mtab}
+      onSelect={setMtab}
+      tabs={[
+        { key: 'issues', label: 'Issues', icon: '✉️' },
+        { key: 'sessions', label: 'Slots', icon: '📅' },
+      ]}
+    >
       <PushToggle userId={me.id} />
-      <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
-        <button onClick={() => setMtab('issues')} className={mtab === 'issues' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14 }}>Issues</button>
-        <button onClick={() => setMtab('sessions')} className={mtab === 'sessions' ? '' : 'btn-quiet'} style={{ flex: 1, padding: '10px 12px', fontSize: 14 }}>Session Slots</button>
-      </div>
 
       {mtab === 'sessions' ? (
         <TeacherSlots teacherId={me.id} />
@@ -166,7 +174,7 @@ export default function MentorPage() {
       )}
       </>
       )}
-    </Shell>
+    </AppShell>
   );
 }
 
@@ -183,19 +191,17 @@ function Select({ label, value, setValue, options }) {
 
 function Shell({ children, who, onSignOut }) {
   return (
-    <div className="shell">
-      <header className="masthead">
-        <div>
-          <h1>Mentor Inbox</h1>
-          <div className="sub">Every student. One desk.</div>
-        </div>
+    <div className="page">
+      <header className="page-head">
+        <h1>Mentor Inbox</h1>
+        <div className="sub">Every student. One desk.</div>
         {who && (
-          <div className="who">{who}<br />
-            <a onClick={onSignOut} style={{ cursor: 'pointer', fontSize: 12 }}>Sign out</a>
+          <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginTop: 8, textTransform: 'none', letterSpacing: 0 }}>
+            {who} · <a onClick={onSignOut} style={{ cursor: 'pointer' }}>Sign out</a>
           </div>
         )}
       </header>
-      <div className="content">{children}</div>
+      <div className="page-body">{children}</div>
     </div>
   );
 }
