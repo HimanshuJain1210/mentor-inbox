@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabaseClient';
 import PushToggle from '../../components/PushToggle';
 import TeacherSlots from '../../components/TeacherSlots';
+import TeacherNotes from '../../components/TeacherNotes';
 import AppShell from '../../components/AppShell';
 
 export default function MentorPage() {
@@ -109,12 +110,15 @@ export default function MentorPage() {
       tabs={[
         { key: 'issues', label: 'Issues', icon: '✉️' },
         { key: 'sessions', label: 'Slots', icon: '📅' },
+        { key: 'notes', label: 'Notes', icon: '📝' },
       ]}
     >
       <PushToggle userId={me.id} />
 
       {mtab === 'sessions' ? (
         <TeacherSlots teacherId={me.id} />
+      ) : mtab === 'notes' ? (
+        <TeacherNotes teacherId={me.id} />
       ) : (
       <>
       <div className="issue-meta" style={{ marginBottom: 18 }}>
